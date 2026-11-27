@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stockpred"
+version = "0.1.0"
+description = "Stock prediction research on the COVID era US stock market"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.3",
+    "arch>=7.0",
+    "hmmlearn>=0.3.2",
+    "matplotlib>=3.8",
+    "pyarrow>=15",
+    "yfinance>=0.2.54",
+    "requests>=2.31",
+    "ruptures>=1.1.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+stockpred = "stockpred.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

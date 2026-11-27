@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COVID stock market prediction with LightGBM and LSTM</title>
+<meta name="description" content="How the COVID crash hit the US stock market, and how well models could predict volatility, returns and stress through it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="#top">stockpred</a>
+  <nav aria-label="Sections">
+    <a href="#shock">Shock</a>
+    <a href="#regimes">Regimes</a>
+    <a href="#events">Events</a>
+    <a href="#sectors">Sectors</a>
+    <a href="#models">Models</a>
+    <a href="#stocks">Stocks</a>
+    <a href="#holdout">Holdout</a>
+    <a href="#method">Method</a>
+  </nav>
+  <button class="theme" id="theme" type="button" aria-label="Switch light or dark theme">Dark</button>
+</header>
+
+<main id="top">
+  <section class="hero" id="shock">
+    <div class="intro">
+      <h1>The COVID crash, read like a seismogram</h1>
+      <p class="lead">Every line below is one trading day of the S&amp;P 500 from 2005 to 2025. Its height is the size of that day's move, and its color is the market regime my hidden Markov model found. March 2020 has the biggest one-day drop in the whole record.</p>
+    </div>
+    <div class="seis-wrap">
+      <canvas id="seis" role="img" aria-label="Daily S&amp;P 500 returns from 2005 to 2025 colored by regime"></canvas>
+      <div class="seis-tip" id="seis-tip" hidden></div>
+    </div>
+    <div class="seis-foot">
+      <div class="legend" id="seis-legend"></div>
+      <button class="play" id="replay" type="button">Replay 2005 to 2025</button>
+      <output class="readout" id="readout" aria-live="polite"></output>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </section>
+
+  <section id="regimes">
+    <h2>When did the COVID market start and end?</h2>
+    <p class="lead" id="regimes-lead"></p>
+    <figure>
+      <figcaption>The S&amp;P 500 colored by regime (log scale)</figcaption>
+      <div class="chart tall" id="regime-chart"></div>
+    </figure>
+    <figure>
+      <figcaption>Average correlation between stocks over the last 63 days</figcaption>
+      <div class="chart" id="corr-chart"></div>
+    </figure>
+    <div class="notes" id="regimes-notes"></div>
+  </section>
+
+  <section id="events">
+    <h2>Fourteen days that moved the market</h2>
+    <p class="lead">Pick a date to see how each sector did against what its beta predicted, over the event day and the next day. The test statistic is adjusted for the fact that every stock reacts on the same day.</p>
+    <div class="events">
+      <ol class="event-list" id="event-list"></ol>
+      <div class="event-view">
+        <div class="event-head" id="event-head"></div>
+        <figure>
+          <figcaption>Abnormal return by sector, event day plus one. Faded bars are not significant after the clustering adjustment.</figcaption>
+          <div class="chart tall" id="event-chart"></div>
+        </figure>
+        <div class="movers" id="movers"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sectors">
+    <h2>Winners and losers</h2>
+    <p class="lead" id="sectors-lead"></p>
+    <figure>
+      <figcaption>Median crash and rebound by sector</figcaption>
+      <div class="chart tall" id="sector-chart"></div>
+    </figure>
+    <div class="split">
+      <figure>
+        <figcaption>Share of stocks still below their Feb 19, 2020 price</figcaption>
+        <div class="chips" id="km-chips" role="group" aria-label="Pick a sector"></div>
+        <div class="chart" id="km-chart"></div>
+      </figure>
+      <figure>
+        <figcaption>What a stock looked like at the end of 2019, and how much it mattered</figcaption>
+        <div class="chips" id="reg-chips" role="group" aria-label="Pick an outcome"></div>
+        <div class="chart" id="reg-chart"></div>
+      </figure>
+    </div>
+    <div class="notes" id="sectors-notes"></div>
+  </section>
+
+  <section id="models">
+    <h2>Could models see it coming?</h2>
+    <p class="lead">Every model is trained only on data before the week it predicts and refit as time moves on. Scores up to 2022 are below. The 2023 to 2025 holdout has its own section.</p>
+    <div class="tabs" role="tablist" aria-label="Prediction task">
+      <button role="tab" aria-selected="true" aria-controls="tab-vol" id="t-vol">Volatility</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-rank" id="t-rank">Return ranking</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-warn" id="t-warn">Early warning</button>
+    </div>
+
+    <div class="tab" id="tab-vol" role="tabpanel" aria-labelledby="t-vol">
+      <p class="lead" id="vol-lead"></p>
+      <figure>
+        <figcaption>Forecast error against each model's own calm level, rolling four weeks (log scale)</figcaption>
+        <div class="chips" id="vol-chips" role="group" aria-label="Pick models"></div>
+        <div class="chart tall" id="vol-chart"></div>
+      </figure>
+      <figure>
+        <figcaption>QLIKE loss relative to HAR by period (below 1 beats HAR, a dot means the model is in the 90% model confidence set)</figcaption>
+        <div class="table-wrap"><table class="score" id="vol-table"></table></div>
+      </figure>
+      <figure>
+        <figcaption>S&amp;P 500 volatility next week, annualized: what happened against GARCH and the VIX</figcaption>
+        <div class="chart" id="spy-chart"></div>
+      </figure>
+    </div>
+
+    <div class="tab" id="tab-rank" role="tabpanel" aria-labelledby="t-rank" hidden>
+      <p class="lead" id="rank-lead"></p>
+      <figure>
+        <figcaption>Growth of $1 in the weekly long-short portfolio after costs</figcaption>
+        <div class="chart tall" id="rank-chart"></div>
+      </figure>
+      <figure>
+        <figcaption>Rank correlation with next week's returns, and the portfolio after costs</figcaption>
+        <div class="table-wrap"><table class="score" id="rank-table"></table></div>
+      </figure>
+      <div class="notes" id="rank-notes"></div>
+    </div>
+
+    <div class="tab" id="tab-warn" role="tabpanel" aria-labelledby="t-warn" hidden>
+      <p class="lead" id="warn-lead"></p>
+      <div class="chips" id="warn-zoom" role="group" aria-label="Zoom"></div>
+      <figure>
+        <figcaption>Chance that a VIX spike above 30 starts in the next ten trading days. Red lines mark the day each spike started.</figcaption>
+        <div class="chart tall" id="warn-chart"></div>
+      </figure>
+      <figure>
+        <figcaption>Stress episodes and how early each model raised an alarm</figcaption>
+        <div class="table-wrap"><table class="score" id="warn-table"></table></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="stocks">
+    <h2>Look up a stock</h2>
+    <p class="lead" id="stocks-lead"></p>
+    <form class="search" id="search" autocomplete="off">
+      <label for="q">Ticker or company</label>
+      <input id="q" list="tickers" placeholder="CCL, Carnival, AAPL" spellcheck="false">
+      <datalist id="tickers"></datalist>
+      <button type="submit">Show</button>
+    </form>
+    <div class="picks" id="picks"></div>
+    <div class="stock" id="stock" aria-live="polite"></div>
+  </section>
+
+  <section id="holdout">
+    <h2>The holdout: 2023 to 2025</h2>
+    <p class="lead" id="holdout-lead"></p>
+    <div class="split" id="holdout-grid"></div>
+    <figure>
+      <figcaption>The April 2025 tariff shock, as the early warning models saw it. The red line is Apr 3, 2025.</figcaption>
+      <div class="chart" id="tariff-chart"></div>
+    </figure>
+  </section>
+
+  <section id="method">
+    <h2>How this was built</h2>
+    <div class="method" id="method-body"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Built by Adwitiya Shukla. Code on <a href="https://github.com/adwitiyashukla/covid-stock-market-prediction-with-lightgbm-and-lstm">GitHub</a>. Data from Yahoo Finance, FRED, the Kenneth French data library, SEC EDGAR, the New York Times, Johns Hopkins CSSE and the Oxford COVID-19 Government Response Tracker.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

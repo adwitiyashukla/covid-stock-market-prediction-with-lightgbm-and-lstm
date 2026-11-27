@@ -1,0 +1,410 @@
+[project]
+name = "stockpred"
+seed = 7
+workers = 4
+
+[paths]
+raw = "data/raw"
+work = "data/work"
+results = "data/results"
+site = "site/data"
+charts = "charts"
+
+[dates]
+market_start = 2005-01-03
+stock_start = 2015-01-02
+end = 2025-12-31
+universe = 2019-12-31
+covid_start = 2020-01-01
+covid_end = 2022-12-31
+eval_start = 2018-01-01
+train_start = 2016-01-04
+
+[sources]
+user_agent = "stockpred research shuklaaw@mail.uc.edu"
+yahoo_batch = 40
+yahoo_pause = 2.0
+yahoo_retries = 1
+profile_pause = 0.4
+sec_pause = 0.25
+constituents = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv"
+nyt = "https://raw.githubusercontent.com/nytimes/covid-19-data/master/us.csv"
+jhu = "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv"
+oxcgrt = "https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_national_v1.csv"
+oxcgrt_country = "USA"
+fred = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+french = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+sec_tickers = "https://www.sec.gov/files/company_tickers.json"
+sec_frames = "https://data.sec.gov/api/xbrl/frames/us-gaap/"
+fred_series = [
+    "VIXCLS",
+    "DGS3MO",
+    "DGS2",
+    "DGS10",
+    "BAA10Y",
+    "ICSA",
+    "WALCL",
+    "DCOILWTICO",
+    "STLFSI4",
+    "NFCI",
+    "USEPUINDXD",
+    "INFECTDISEMVTRACKD",
+]
+french_files = [
+    "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+    "F-F_Momentum_Factor_daily_CSV.zip",
+]
+
+[[sources.sec]]
+name = "assets"
+concept = "Assets"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "liabilities"
+concept = "Liabilities"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "cash"
+concept = "CashAndCashEquivalentsAtCarryingValue"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "cash_restricted"
+concept = "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "equity"
+concept = "StockholdersEquity"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "equity_total"
+concept = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "liabilities_equity"
+concept = "LiabilitiesAndStockholdersEquity"
+unit = "USD"
+frame = "CY2019Q4I"
+
+[[sources.sec]]
+name = "net_income"
+concept = "NetIncomeLoss"
+unit = "USD"
+frame = "CY2019"
+
+[[sources.sec]]
+name = "net_income_common"
+concept = "NetIncomeLossAvailableToCommonStockholdersBasic"
+unit = "USD"
+frame = "CY2019"
+
+[[sources.sec]]
+name = "profit"
+concept = "ProfitLoss"
+unit = "USD"
+frame = "CY2019"
+
+[[sources.sec]]
+name = "shares"
+concept = "WeightedAverageNumberOfSharesOutstandingBasic"
+unit = "shares"
+frame = "CY2019"
+
+[universe]
+market = "SPY"
+equal_weight = "RSP"
+index = "^GSPC"
+vix = "^VIX"
+vix3m = "^VIX3M"
+sectors = ["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"]
+drop = ["GOOG", "FOX", "NWS", "DISCK", "UA"]
+history_by = 2019-06-30
+coverage_start = 2019-01-02
+coverage_end = 2022-12-30
+min_coverage = 0.98
+min_volume = 1000
+start_run = 63
+adj_jump = 0.2
+adj_gap = 0.1
+
+[universe.aliases]
+ABC = "COR"
+ADS = "BFH"
+ANTM = "ELV"
+ARNC = "HWM"
+BK = "BNY"
+BLL = "BALL"
+COG = "CTRA"
+CTL = "LUMN"
+EQR = "VMRK"
+FB = "META"
+FBHS = "FBIN"
+FLT = "CPAY"
+GPS = "GAP"
+HFC = "DINO"
+LB = "BBWI"
+MMC = "MRSH"
+MYL = "VTRS"
+NLOK = "GEN"
+PEAK = "DOC"
+PKI = "RVTY"
+RE = "EG"
+UTX = "RTX"
+VIAC = "PSKY"
+WLTW = "WTW"
+
+[universe.exclude]
+AIV = "split into two companies in December 2020, so its price history mixes them"
+
+[universe.sector_fix]
+FISV = "Technology"
+
+[universe.names]
+PSKY = "ViacomCBS (now Paramount Skydance)"
+VMRK = "Equity Residential (now Vivmark Residential)"
+
+[universe.sector_names]
+"Basic Materials" = "Materials"
+"Communication Services" = "Communication Services"
+"Consumer Cyclical" = "Consumer Discretionary"
+"Consumer Defensive" = "Consumer Staples"
+"Energy" = "Energy"
+"Financial Services" = "Financials"
+"Healthcare" = "Health Care"
+"Industrials" = "Industrials"
+"Real Estate" = "Real Estate"
+"Technology" = "Information Technology"
+"Utilities" = "Utilities"
+
+[universe.sector_etf]
+"Materials" = "XLB"
+"Communication Services" = "XLC"
+"Consumer Discretionary" = "XLY"
+"Consumer Staples" = "XLP"
+"Energy" = "XLE"
+"Financials" = "XLF"
+"Health Care" = "XLV"
+"Industrials" = "XLI"
+"Real Estate" = "XLRE"
+"Information Technology" = "XLK"
+"Utilities" = "XLU"
+
+[macro]
+default_lag = 1
+
+[macro.lags]
+ICSA = 5
+WALCL = 2
+STLFSI4 = 6
+NFCI = 5
+USEPUINDXD = 2
+INFECTDISEMVTRACKD = 2
+
+[covid]
+case_lag = 1
+stringency_lag = 7
+
+[regimes]
+states = 3
+hmm_starts = 5
+hmm_iter = 300
+ms_starts = 3
+ms_em_iter = 10
+ms_maxiter = 500
+cp_penalty = 3.0
+cp_min_weeks = 4
+corr_window = 63
+corr_step = 5
+min_stocks = 300
+anchor = 2020-03-23
+merge_gap = 10
+calm_run = 21
+
+[event_study]
+length = 250
+gap = 30
+min_obs = 120
+windows = [[0, 0], [0, 1], [-1, 1], [0, 5]]
+exclude = [[2020-02-20, 2020-06-30]]
+
+[crash]
+peak_search = [2020-01-01, 2020-03-31]
+trough_search_end = 2020-06-30
+bear_peak_search = [2021-07-01, 2022-03-31]
+bear_trough_search_end = 2022-12-31
+censor = 2022-12-30
+traits_window = 252
+momentum_skip = 21
+winsor = 0.01
+min_industry = 4
+
+[windows]
+before = [2018-01-01, 2019-12-31]
+covid = [2020-01-01, 2022-12-31]
+crash = [2020-02-20, 2020-04-30]
+rest_2020 = [2020-05-01, 2020-12-31]
+y2021 = [2021-01-01, 2021-12-31]
+y2022 = [2022-01-01, 2022-12-31]
+after = [2023-01-01, 2025-12-31]
+aug_2024 = [2024-07-15, 2024-09-13]
+tariff = [2025-03-24, 2025-05-30]
+
+[vol]
+horizon = 5
+var_floor = 1e-8
+ewma_lambda = 0.94
+benchmark = "har"
+har_refit_weeks = 4
+har_min_weeks = 52
+lgbm_refit_weeks = 13
+lgbm_val_weeks = 26
+lgbm_early_stop = 50
+mcs_size = 0.1
+mcs_reps = 1000
+mcs_block = 4
+roll_weeks = 4
+recover_ratio = 1.5
+recover_streak = 4
+dev_windows = ["before", "covid", "crash", "rest_2020", "y2021", "y2022"]
+holdout_windows = ["after", "aug_2024", "tariff"]
+
+[vol.garch]
+window = 1000
+min_obs = 500
+refit_weeks = 13
+maxiter = 200
+
+[vol.lgbm]
+rounds = 2000
+num_leaves = 15
+learning_rate = 0.03
+min_data_in_leaf = 1000
+feature_fraction = 0.8
+bagging_fraction = 0.8
+bagging_freq = 1
+lambda_l2 = 10.0
+
+[vol.lstm]
+steps = 20
+hidden = 16
+epochs = 10
+batch = 512
+learning_rate = 0.002
+clip = 1.0
+val_share = 0.1
+patience = 2
+refit_weeks = 52
+max_train = 150000
+
+[rank]
+horizon = 5
+refit_weeks = 4
+quantile = 0.1
+min_stocks = 200
+cost_bps = 10.0
+ridge_alpha = 10.0
+val_weeks = 26
+early_stop = 30
+vaccine_day = 2020-11-09
+dev_windows = ["before", "covid", "crash", "rest_2020", "y2021", "y2022"]
+holdout_windows = ["after", "aug_2024", "tariff"]
+
+[rank.lgbm]
+rounds = 2000
+num_leaves = 7
+learning_rate = 0.02
+min_data_in_leaf = 2000
+feature_fraction = 0.7
+bagging_fraction = 0.7
+bagging_freq = 1
+lambda_l2 = 20.0
+
+[warn]
+vix_threshold = 30.0
+calm_days = 20
+horizon = 10
+refit_days = 21
+alarm_rate = 0.1
+logit_c = 0.5
+min_train_days = 750
+dev_windows = ["before", "covid"]
+holdout_windows = ["after", "aug_2024", "tariff"]
+dev_focus = [2020-01-02, 2020-03-31]
+holdout_focus = [2025-02-14, 2025-04-30]
+
+[warn.lgbm]
+rounds = 200
+num_leaves = 7
+learning_rate = 0.03
+min_data_in_leaf = 50
+feature_fraction = 0.8
+bagging_fraction = 0.8
+bagging_freq = 1
+lambda_l2 = 10.0
+
+[[events]]
+date = 2020-01-21
+name = "First US case confirmed"
+
+[[events]]
+date = 2020-01-30
+name = "WHO declares a global health emergency"
+
+[[events]]
+date = 2020-02-24
+name = "Outbreak spreads in Italy"
+
+[[events]]
+date = 2020-03-03
+name = "Fed emergency rate cut"
+
+[[events]]
+date = 2020-03-11
+name = "WHO declares a pandemic"
+
+[[events]]
+date = 2020-03-13
+name = "US national emergency"
+
+[[events]]
+date = 2020-03-16
+name = "Fed cuts rates to zero"
+
+[[events]]
+date = 2020-03-23
+name = "Fed backstops credit markets"
+
+[[events]]
+date = 2020-03-25
+name = "CARES Act deal reached"
+
+[[events]]
+date = 2020-04-20
+name = "US oil futures turn negative"
+
+[[events]]
+date = 2020-11-09
+name = "Pfizer vaccine shows 90% efficacy"
+
+[[events]]
+date = 2020-12-14
+name = "First US vaccinations"
+
+[[events]]
+date = 2021-11-26
+name = "Omicron variant named"
+
+[[events]]
+date = 2022-03-16
+name = "Fed starts raising rates"
